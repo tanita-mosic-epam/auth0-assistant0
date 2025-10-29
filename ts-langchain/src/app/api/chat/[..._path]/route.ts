@@ -1,31 +1,23 @@
 import { initApiPassthrough } from 'langgraph-nextjs-api-passthrough';
-
-import { getAccessToken, getUser } from '@/lib/auth0';
-
+import { getUser } from '@/lib/auth0';
 
 export const { GET, POST, PUT, PATCH, DELETE, OPTIONS, runtime } = initApiPassthrough({
   apiUrl: process.env.LANGGRAPH_API_URL,
   baseRoute: 'chat/',
-  headers: async () => {
-    const accessToken = await getAccessToken();
-    return {
-      Authorization: `Bearer ${accessToken}`,
-    };
-  },
+  disableWarningLog: true, // Disable auth warning
   bodyParameters: async (req, body) => {
     if (req.nextUrl.pathname.endsWith('/runs/stream') && req.method === 'POST') {
+      // Still include user context from Auth0 session
+      const user = await getUser();
       return {
         ...body,
         config: {
           configurable: {
-            _credentials: {
-              user: await getUser(),
-            }
+            _credentials: { user }
           },
         },
       };
     }
-
     return body;
   },
 });

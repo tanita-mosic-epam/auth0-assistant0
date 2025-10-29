@@ -18,8 +18,6 @@ const auth0AICustomAPI = new Auth0AI({
 export const withGoogleConnection = auth0AICustomAPI.withTokenVault({
   connection: 'google-oauth2',
   scopes: [
-    'https://www.googleapis.com/auth/gmail.readonly',
-    'https://www.googleapis.com/auth/gmail.compose',
     'https://www.googleapis.com/auth/calendar.events',
   ],
   accessToken: async (_, config) => {
